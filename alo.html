@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Winslow Rules Search</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Trebuchet MS, Arial;
+background: radial-gradient(circle at left,#0b1f3a,#000c17);
+color:white;
+}
+
+.container{
+width:900px;
+max-width:95%;
+margin:auto;
+margin-top:40px;
+background:rgba(5,15,35,0.9);
+padding:30px;
+border-radius:14px;
+box-shadow:0 20px 40px rgba(0,0,0,0.6);
+}
+
+h1{
+text-align:center;
+}
+
+.search{
+width:100%;
+padding:14px;
+border-radius:8px;
+border:1px solid #223a5e;
+background:#081c36;
+color:white;
+font-size:16px;
+}
+
+.rules{
+margin-top:20px;
+}
+
+.rule{
+background:#081c36;
+border:1px solid #223a5e;
+padding:15px;
+border-radius:8px;
+margin-bottom:10px;
+transition:0.2s;
+}
+
+.rule:hover{
+transform:translateY(-3px);
+background:#0d2747;
+border-color:#4aa3df;
+}
+
+.text{
+margin-bottom:8px;
+}
+
+.punishment{
+display:inline-block;
+padding:5px 10px;
+border-radius:6px;
+font-size:13px;
+font-weight:bold;
+}
+
+.ban{background:#e74c3c;}
+.mute{background:#e67e22;}
+.warn{background:#f1c40f;color:black;}
+.kick{background:#9b59b6;}
+
+.highlight{
+color:#4aa3df;
+font-weight:bold;
+}
+
+.count{
+margin-top:10px;
+opacity:0.7;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📘 Winslow Rules Search</h1>
+
+<input class="search" id="search" placeholder="Поиск правила..." oninput="searchRules()">
+
+<div class="count" id="count"></div>
+
+<div class="rules" id="rules"></div>
+
+</div>
+
+<script>
+
+const rules = [
+
+{ text:"1.1 Данный Discord-сервер является официальным ресурсом Arizona RP Winslow.", punishment:"", type:"warn"},
+{ text:"1.2 Правила могут меняться, незнание правил не освобождает от ответственности.", punishment:"", type:"warn"},
+{ text:"1.3 Администрация может изменить наказание.", punishment:"", type:"warn"},
+{ text:"1.4 Руководство сервера: Главный Администратор / Руководитель Discord / Discord Master / Главный Модератор / Зам. Главного Модератора.", punishment:"", type:"warn"},
+{ text:"1.5 Запрещено иметь более трёх аккаунтов.", punishment:"BAN 2000d", type:"ban"},
+{ text:"1.6 Купленные роли и подписки не возвращаются.", punishment:"", type:"warn"},
+{ text:"1.7 Выдача себя за администрацию.", punishment:"BAN 5d - 20d", type:"ban"},
+{ text:"1.8 NSFW / NSFL контент.", punishment:"BAN 30d - 2000d", type:"ban"},
+{ text:"1.9 Обход наказаний.", punishment:"BAN 10d - 2000d", type:"ban"},
+{ text:"1.9.1 Использование мультиаккаунтов для обхода наказания.", punishment:"BAN 30d - 2000d", type:"ban"},
+{ text:"1.9.2 Удаление сообщения для ухода от наказания.", punishment:"x2 наказание", type:"warn"},
+{ text:"1.10 Использование недоработок сервера.", punishment:"BAN 10d - 2000d", type:"ban"},
+{ text:"1.11 Запрещена публикация ссылок кроме разрешённых.", punishment:"", type:"warn"},
+{ text:"1.12 Обман пользователей или модерации.", punishment:"", type:"warn"},
+{ text:"1.13 Оскорбление проекта Arizona Games.", punishment:"BAN 5d - 30d", type:"ban"},
+{ text:"1.14 Публикация личных данных.", punishment:"BAN 30d - 2000d", type:"ban"},
+{ text:"1.14.1 Личными данными считаются фото, адрес, телефон.", punishment:"", type:"warn"},
+{ text:"1.15 Продажа / покупка аккаунтов и валюты.", punishment:"BAN 2000d", type:"ban"},
+{ text:"1.16 Слив промокодов Boosty.", punishment:"BAN 30d", type:"ban"},
+{ text:"1.17 Политическая агитация.", punishment:"", type:"warn"},
+{ text:"1.17.1 Модераторы могут применять наказание за иные проявления полит. агитации.", punishment:"", type:"warn"},
+{ text:"1.18 Нацизм и разжигание розни.", punishment:"BAN 30d - 2000d", type:"ban"},
+{ text:"1.19 Многочисленные нарушения.", punishment:"WARN", type:"warn"},
+{ text:"1.19.1 Частый рецидив нарушений.", punishment:"x2 наказание", type:"warn"},
+
+{ text:"2.2 Неадекватное поведение.", punishment:"MUTE 30m - 1h", type:"mute"},
+{ text:"2.3 Оскорбление модерации.", punishment:"MUTE 3h / BAN 3d", type:"mute"},
+{ text:"2.4 Провокация реакциями.", punishment:"KICK", type:"kick"},
+{ text:"2.5 Спам реакциями.", punishment:"KICK", type:"kick"},
+{ text:"2.6 Обсуждение действий модерации.", punishment:"WARN", type:"warn"},
+{ text:"2.7 CAPSLOCK / флуд.", punishment:"MUTE 30m", type:"mute"},
+{ text:"2.7.1 Обход капса.", punishment:"MUTE 1h", type:"mute"},
+{ text:"2.8 Коллективный спам.", punishment:"MUTE 1h - 2h", type:"mute"},
+{ text:"2.9 Иностранные слова более 5.", punishment:"MUTE 45m", type:"mute"},
+{ text:"2.10 Угрозы.", punishment:"MUTE 3h - BAN 30d", type:"mute"},
+{ text:"2.11 Упоминание родственников.", punishment:"BAN 5-15d", type:"ban"},
+{ text:"2.12 Оскорбление родственников.", punishment:"BAN 30-2000d", type:"ban"},
+{ text:"2.13 Неадекватный контент.", punishment:"WARN / BAN", type:"warn"},
+{ text:"2.14 Маты более 5.", punishment:"MUTE 30m", type:"mute"},
+{ text:"2.15 Упоминание ролей.", punishment:"MUTE / WARN / BAN", type:"mute"},
+{ text:"2.16 Оффтоп.", punishment:"MUTE 30m", type:"mute"},
+{ text:"2.17 Торговля вне MarketPlace.", punishment:"WARN", type:"warn"},
+
+{ text:"3.2 Оскорбление пользователей в голосовых.", punishment:"VOICE MUTE / BAN", type:"mute"},
+{ text:"3.3 Шумы и помехи.", punishment:"VOICE MUTE", type:"mute"},
+{ text:"3.4 Оскорбительные статусы голосовых.", punishment:"WARN", type:"warn"},
+{ text:"3.5 Капс в названии привата.", punishment:"Удаление канала", type:"warn"},
+{ text:"3.6 Оскорбительное название канала.", punishment:"Удаление канала + WARN", type:"warn"},
+
+{ text:"5.2 Ник с матами.", punishment:"KICK / BAN 3d", type:"kick"},
+{ text:"5.3 Ник из капса.", punishment:"KICK", type:"kick"},
+{ text:"5.4 Ник похожий на администрацию.", punishment:"KICK", type:"kick"},
+{ text:"5.5 Оскорбительные аватары.", punishment:"KICK", type:"kick"}
+
+];
+
+function highlight(text, search){
+if(!search) return text;
+const reg = new RegExp(`(${search})`, "gi");
+return text.replace(reg,'<span class="highlight">$1</span>');
+}
+
+function renderRules(list,search=""){
+
+const container=document.getElementById("rules");
+container.innerHTML="";
+
+list.forEach(rule=>{
+
+const div=document.createElement("div");
+div.className="rule";
+
+div.innerHTML=`
+<div class="text">${highlight(rule.text,search)}</div>
+${rule.punishment ? `<div class="punishment ${rule.type}">${rule.punishment}</div>` : ""}
+`;
+
+container.appendChild(div);
+
+});
+
+document.getElementById("count").textContent="Найдено правил: "+list.length;
+
+}
+
+function searchRules(){
+
+const value=document.getElementById("search").value.toLowerCase();
+
+if(value===""){
+renderRules(rules);
+return;
+}
+
+const filtered = rules.filter(r =>
+r.text.toLowerCase().includes(value) ||
+r.punishment.toLowerCase().includes(value)
+);
+
+renderRules(filtered,value);
+
+}
+
+renderRules(rules);
+
+</script>
+
+</body>
+</html>
